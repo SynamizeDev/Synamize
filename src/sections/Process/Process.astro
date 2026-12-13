@@ -1,0 +1,466 @@
+---
+/*
+ * Process — "How We Work"
+ * 4-step timeline. A progress line fills as the visitor scrolls, lighting up each step.
+ * Horizontal on desktop (1024px+), vertical on tablet/mobile.
+ * Edit the steps below; keep the timing chips accurate to how you actually work.
+ */
+type Step = {
+  title: string;
+  text: string;
+  timing: string;
+  icon: 'call' | 'plan' | 'launch' | 'grow';
+};
+
+const steps: Step[] = [
+  {
+    title: 'Free Strategy Call',
+    text: 'We learn about your business, your customers and your goals, and show you where you are losing leads online.',
+    timing: 'Day 1',
+    icon: 'call',
+  },
+  {
+    title: 'Custom Growth Plan',
+    text: 'You get a clear plan: which services, which platforms, what content and what results to expect. No generic packages.',
+    timing: 'Days 2–3',
+    icon: 'plan',
+  },
+  {
+    title: 'Build & Launch',
+    text: 'We create your content, ads, website or automations and get everything live, so customers can start finding you.',
+    timing: 'Within 7 days',
+    icon: 'launch',
+  },
+  {
+    title: 'Grow & Report',
+    text: 'We track what is working, improve it every week and send you simple reports on leads, bookings and growth.',
+    timing: 'Every month',
+    icon: 'grow',
+  },
+];
+---
+
+<section id="process" class="process" aria-labelledby="process-title" data-scene>
+  <div class="process__inner">
+    <header class="process__head" data-scene-item>
+      <p class="process__label">How We Work</p>
+      <h2 id="process-title" class="process__title">From First Call To More Customers</h2>
+      <p class="process__intro">
+        A simple, clear process, so you always know what is happening and what comes next.
+      </p>
+    </header>
+
+    <div class="process__timeline" data-process>
+      <div class="process__line" aria-hidden="true">
+        <span class="process__line-fill" data-process-fill></span>
+      </div>
+
+      <ol class="process__steps" data-scene-items>
+        {steps.map((step, i) => (
+          <li class="process__step" data-scene-item data-process-step>
+            <div class="process__marker" aria-hidden="true" data-process-dot>
+              <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+
+            <div class="process__card">
+              <div class="process__card-top">
+                <span class="process__icon" aria-hidden="true">
+                  {step.icon === 'call' && (
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+                  )}
+                  {step.icon === 'plan' && (
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M9 4h6v3H9zM8 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2M8.5 12l2 2 4-4M8.5 17h7" /></svg>
+                  )}
+                  {step.icon === 'launch' && (
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M14 4c3 0 6 3 6 6l-6 6-6-6 6-6ZM8 10l-3 1-2 3 4 1M14 16l-1 3-3 2-1-4M15.5 8.5h.01M5 19l2-2" /></svg>
+                  )}
+                  {step.icon === 'grow' && (
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 16l4-4 3 3 6-7M15 8h4v4" /></svg>
+                  )}
+                </span>
+                <span class="process__timing">{step.timing}</span>
+              </div>
+              <h3 class="process__step-title">{step.title}</h3>
+              <p class="process__step-text">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="process__cta" data-scene-item>
+      <a href="#" class="btn btn--gradient" data-calendly-popup>Start With Step 1 — Book Your Call</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initProcess(root: HTMLElement) {
+    const line = root.querySelector<HTMLElement>('.process__line');
+    const fill = root.querySelector<HTMLElement>('[data-process-fill]');
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-process-step]')];
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-process-dot]')];
+    if (!line || !fill || dots.length < 2) return;
+
+    const horizontal = () => window.matchMedia('(min-width: 1024px)').matches;
+
+    // Dot centre relative to the timeline, using layout offsets (ignores reveal transforms).
+    const centre = (el: HTMLElement) => {
+      let x = el.offsetWidth / 2;
+      let y = el.offsetHeight / 2;
+      let node: HTMLElement | null = el;
+      while (node && node !== root) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      return { x, y };
+    };
+
+    // Stretch the line exactly from the first dot's centre to the last dot's centre.
+    const layout = () => {
+      const { x: fx, y: fy } = centre(dots[0]);
+      const { x: lx, y: ly } = centre(dots[dots.length - 1]);
+      root.style.setProperty('--line-x', `${fx}px`);
+      root.style.setProperty('--line-y', `${fy}px`);
+      root.style.setProperty('--line-len', `${horizontal() ? lx - fx : ly - fy}px`);
+      root.dataset.axis = horizontal() ? 'x' : 'y';
+    };
+
+    const setProgress = (p: number) => {
+      fill.style.transform = root.dataset.axis === 'x' ? `scaleX(${p})` : `scaleY(${p})`;
+      steps.forEach((step, i) => {
+        step.classList.toggle('is-active', p >= i / (steps.length - 1) - 0.02);
+      });
+    };
+
+    layout();
+    window.addEventListener('resize', layout, { passive: true });
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setProgress(1);
+      return;
+    }
+
+    setProgress(0);
+    ScrollTrigger.create({
+      trigger: root,
+      start: 'top 70%',
+      end: 'bottom 55%',
+      scrub: 0.6,
+      onUpdate: (self) => setProgress(self.progress),
+      onRefresh: (self) => {
+        layout();
+        setProgress(self.progress);
+      },
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-process]').forEach(initProcess);
+</script>
+
+<style>
+  /* ── Section ──────────────────────────────────────────── */
+  .process {
+    --dot: 48px;
+    padding-block: 40px 48px;
+    background: transparent;
+  }
+
+  .process__inner {
+    width: min(100% - 40px, var(--container-max));
+    margin-inline: auto;
+  }
+
+  /* ── Header ───────────────────────────────────────────── */
+  .process__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+    text-align: center;
+  }
+
+  .process__label {
+    margin: 0;
+    font-family: var(--font-dancing);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: normal;
+    color: var(--color-accent);
+  }
+
+  .process__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+  }
+
+  .process__intro {
+    margin: 0;
+    max-width: 560px;
+    font-family: var(--font-rokkitt);
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+  }
+
+  /* ── Timeline line ────────────────────────────────────── */
+  .process__timeline {
+    position: relative;
+  }
+
+  .process__line {
+    position: absolute;
+    left: calc(var(--line-x, 24px) - 1px);
+    top: var(--line-y, 24px);
+    width: 2px;
+    height: var(--line-len, 0px);
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .process__line-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--color-accent-deep), var(--color-accent));
+    box-shadow: 0 0 12px rgba(0, 206, 209, 0.6);
+    border-radius: inherit;
+    transform: scaleY(0);
+    transform-origin: top center;
+    will-change: transform;
+  }
+
+  /* ── Steps (vertical: mobile/tablet) ──────────────────── */
+  .process__steps {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .process__step {
+    display: grid;
+    grid-template-columns: var(--dot) 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ── Marker ───────────────────────────────────────────── */
+  .process__marker {
+    position: relative;
+    z-index: 1;
+    width: var(--dot);
+    height: var(--dot);
+    display: grid;
+    place-items: center;
+    background: #0b1414;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    transition:
+      border-color 0.5s var(--ease-luxury),
+      box-shadow 0.5s var(--ease-luxury),
+      background 0.5s var(--ease-luxury);
+  }
+
+  .process__num {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.45);
+    transition: color 0.5s var(--ease-luxury);
+  }
+
+  .process__step.is-active .process__marker {
+    background: radial-gradient(circle, rgba(0, 206, 209, 0.25) 0%, #0b1414 75%), #0b1414;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 6px rgba(0, 206, 209, 0.08), 0 0 24px rgba(0, 206, 209, 0.45);
+  }
+
+  .process__step.is-active .process__num {
+    color: var(--color-accent);
+  }
+
+  /* ── Card ─────────────────────────────────────────────── */
+  .process__card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    background: linear-gradient(145deg, #181818 0%, #0e0e0e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-card);
+    transition: border-color 0.5s var(--ease-luxury);
+  }
+
+  .process__step.is-active .process__card {
+    border-color: rgba(0, 206, 209, 0.3);
+  }
+
+  .process__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .process__icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 10px;
+  }
+
+  .process__timing {
+    padding: 5px 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-text);
+    border: 1px solid rgba(0, 206, 209, 0.35);
+    border-radius: var(--radius-btn);
+    white-space: nowrap;
+  }
+
+  .process__step-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-text);
+  }
+
+  .process__step-text {
+    margin: 0;
+    font-family: var(--font-rokkitt);
+    font-size: 17px;
+    line-height: 1.25;
+    color: var(--color-text-muted);
+  }
+
+  /* ── CTA ──────────────────────────────────────────────── */
+  .process__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 36px;
+  }
+
+  /* ── Tablet 768px+ ────────────────────────────────────── */
+  @media (min-width: 768px) {
+    .process {
+      padding-block: 44px 52px;
+    }
+
+    .process__inner {
+      width: min(100% - 64px, var(--container-max));
+    }
+
+    .process__head {
+      margin-bottom: 44px;
+    }
+
+    .process__card {
+      padding: 24px;
+    }
+  }
+
+  /* ── Desktop 1024px+ — horizontal timeline ────────────── */
+  @media (min-width: 1024px) {
+    .process {
+      --dot: 56px;
+      padding-block: 60px 70px;
+    }
+
+    .process__inner {
+      width: min(100% - 96px, var(--container-max));
+    }
+
+    .process__intro {
+      font-size: 20px;
+    }
+
+    .process__head {
+      margin-bottom: 52px;
+    }
+
+    .process__line {
+      left: var(--line-x, 0px);
+      top: calc(var(--line-y, 28px) - 1px);
+      width: var(--line-len, 0px);
+      height: 2px;
+    }
+
+    .process__line-fill {
+      background: linear-gradient(90deg, var(--color-accent-deep), var(--color-accent));
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .process__steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .process__step {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 24px;
+    }
+
+    .process__num {
+      font-size: 17px;
+    }
+
+    .process__card {
+      height: 100%;
+      padding: 26px;
+    }
+
+    .process__step-title {
+      font-size: 1.375rem;
+    }
+
+    .process__step-text {
+      font-size: 18px;
+    }
+
+    .process__cta {
+      margin-top: 48px;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .process__inner {
+      width: var(--container-max);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .process__marker,
+    .process__num,
+    .process__card {
+      transition: none;
+    }
+  }
+</style>

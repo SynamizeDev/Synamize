@@ -221,13 +221,11 @@ const reasons = [
 
   .why__card-glow {
     position: absolute;
-    top: 50%;
+    inset-block: 0;
     right: var(--wc-glow-right);
     width: min(var(--wc-glow-w), 55%);
-    height: var(--wc-glow-h);
-    max-height: 100%;
-    transform: translateY(-50%);
-    object-fit: contain;
+    height: 100%;
+    object-fit: fill;
     object-position: right center;
     pointer-events: none;
     filter: hue-rotate(-33deg) brightness(1.2) saturate(1.2);
@@ -407,7 +405,6 @@ const reasons = [
 
     .why__card-glow {
       width: var(--wc-glow-w);
-      height: var(--wc-glow-h);
     }
 
     .why__card-text {

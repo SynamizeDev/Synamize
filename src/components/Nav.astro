@@ -3,6 +3,7 @@ import Logo from './Logo.astro';
 
 const links = [
   { href: '#services', label: 'Services' },
+  { href: '#work', label: 'Work' },
   { href: '#testimonials', label: 'Results' },
   { href: '#team', label: 'Team' },
   { href: '#contact', label: 'Contact' },
@@ -20,7 +21,7 @@ const links = [
       ))}
     </ul>
 
-    <a href="#contact" class="btn btn--gradient nav__cta" data-calendly-popup>Lets Connect</a>
+    <a href="#" class="btn btn--gradient nav__cta" data-calendly-popup>Lets Connect</a>
 
     <button
       type="button"
@@ -38,7 +39,7 @@ const links = [
     {links.map((l) => (
       <a href={l.href} class="nav__drawer-link">{l.label}</a>
     ))}
-    <a href="#contact" class="btn btn--gradient nav__drawer-cta" data-calendly-popup>Lets Connect</a>
+    <a href="#" class="btn btn--gradient nav__drawer-cta" data-calendly-popup>Lets Connect</a>
   </div>
 </header>
 

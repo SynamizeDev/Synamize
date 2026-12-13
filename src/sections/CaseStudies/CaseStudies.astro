@@ -1,0 +1,529 @@
+---
+/*
+ * Case Studies — "Our Work"
+ *
+ * HOW TO FILL THIS IN
+ * Replace each [bracketed] placeholder with real project details.
+ * - image: path to a screenshot/mockup in /public/images/work/ (e.g. '/images/work/acme.jpg').
+ *          Leave as null to show the "add project image" placeholder.
+ * - results: exactly 3 numbers work best (value + short label).
+ * - The FIRST entry is shown as the large featured card.
+ * Only publish client names and numbers you have permission to share.
+ */
+type CaseStudy = {
+  client: string;
+  industry: string;
+  tags: string[];
+  title: string;
+  challenge: string;
+  solution: string;
+  results: { value: string; label: string }[];
+  image: string | null;
+  imageAlt: string;
+};
+
+const caseStudies: CaseStudy[] = [
+  {
+    client: '[Client Name]',
+    industry: '[Industry · City]',
+    tags: ['Meta Ads', 'Website', 'Automation'],
+    title: '[Headline result, e.g. "From 5 to 60 enquiries a month in 90 days"]',
+    challenge:
+      '[What was the client struggling with before working with you? 1–2 sentences.]',
+    solution:
+      '[What did you build or run for them? Mention the services and the approach. 1–2 sentences.]',
+    results: [
+      { value: '+XX%', label: '[Leads / enquiries]' },
+      { value: 'XXk', label: '[Views / reach]' },
+      { value: 'X.Xx', label: '[ROAS / bookings]' },
+    ],
+    image: null,
+    imageAlt: '[Client Name] project preview',
+  },
+  {
+    client: '[Client Name]',
+    industry: '[Industry · City]',
+    tags: ['Social Media', 'Content'],
+    title: '[Headline result]',
+    challenge: '[What was the problem? 1 sentence.]',
+    solution: '[What did you do? 1 sentence.]',
+    results: [
+      { value: '+XX%', label: '[Followers]' },
+      { value: 'XXk', label: '[Reel views]' },
+      { value: 'XX', label: '[New customers]' },
+    ],
+    image: null,
+    imageAlt: '[Client Name] project preview',
+  },
+  {
+    client: '[Client Name]',
+    industry: '[Industry · City]',
+    tags: ['Website', 'Lead Generation'],
+    title: '[Headline result]',
+    challenge: '[What was the problem? 1 sentence.]',
+    solution: '[What did you do? 1 sentence.]',
+    results: [
+      { value: 'X Days', label: '[To launch]' },
+      { value: '+XX%', label: '[Conversion rate]' },
+      { value: 'XX', label: '[Bookings / month]' },
+    ],
+    image: null,
+    imageAlt: '[Client Name] project preview',
+  },
+];
+---
+
+<section id="work" class="work" aria-labelledby="work-title" data-scene>
+  <div class="work__inner">
+    <header class="work__head" data-scene-item>
+      <p class="work__label">Our Work</p>
+      <h2 id="work-title" class="work__title">Real Businesses. Real Results.</h2>
+      <p class="work__intro">
+        A look at what we've built for local businesses, and the numbers it moved.
+      </p>
+    </header>
+
+    <ul class="work__grid" data-scene-items>
+      {caseStudies.map((study, index) => (
+        <li class:list={['work__item', { 'work__item--featured': index === 0 }]} data-scene-item>
+          <article class="work__card">
+            <div class="work__media">
+              {study.image ? (
+                <img
+                  class="work__img"
+                  src={study.image}
+                  alt={study.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div class="work__placeholder" role="img" aria-label="Project image placeholder">
+                  <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 11 5-5 4 4 2-2 5 5M15.5 9.5h.01"
+                    />
+                  </svg>
+                  <span>Add project image</span>
+                </div>
+              )}
+              <ul class="work__tags" aria-label="Services delivered">
+                {study.tags.map((tag) => <li class="work__tag">{tag}</li>)}
+              </ul>
+            </div>
+
+            <div class="work__body">
+              <p class="work__client">
+                <span class="work__client-name">{study.client}</span>
+                <span class="work__client-sep" aria-hidden="true">·</span>
+                <span class="work__industry">{study.industry}</span>
+              </p>
+
+              <h3 class="work__card-title">{study.title}</h3>
+
+              <dl class="work__story">
+                <div class="work__story-row">
+                  <dt>Challenge</dt>
+                  <dd>{study.challenge}</dd>
+                </div>
+                <div class="work__story-row">
+                  <dt>What we did</dt>
+                  <dd>{study.solution}</dd>
+                </div>
+              </dl>
+
+              <dl class="work__results">
+                {study.results.map((r) => (
+                  <div class="work__result">
+                    <dt class="work__result-label">{r.label}</dt>
+                    <dd class="work__result-value">{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+
+    <div class="work__cta" data-scene-item>
+      <p class="work__cta-text">Want results like these for your business?</p>
+      <a href="#" class="btn btn--gradient work__cta-btn" data-calendly-popup>Book Free Strategy Call</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ── Section ──────────────────────────────────────────── */
+  .work {
+    padding-block: 40px 48px;
+    background: transparent;
+  }
+
+  .work__inner {
+    width: min(100% - 40px, var(--container-max));
+    margin-inline: auto;
+  }
+
+  /* ── Header ───────────────────────────────────────────── */
+  .work__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .work__label {
+    margin: 0;
+    font-family: var(--font-dancing);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: normal;
+    color: var(--color-accent);
+  }
+
+  .work__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+  }
+
+  .work__intro {
+    margin: 0;
+    max-width: 560px;
+    font-family: var(--font-rokkitt);
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+  }
+
+  /* ── Grid ─────────────────────────────────────────────── */
+  .work__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .work__item {
+    display: flex;
+  }
+
+  /* ── Card ─────────────────────────────────────────────── */
+  .work__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(145deg, #181818 0%, #0e0e0e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-card);
+    transition: border-color 0.4s var(--ease-luxury), transform 0.4s var(--ease-luxury);
+  }
+
+  .work__card:hover {
+    border-color: var(--color-border-red);
+    transform: translateY(-2px);
+  }
+
+  /* ── Media ────────────────────────────────────────────── */
+  .work__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 70% 30%, var(--color-accent-glow) 0%, transparent 60%),
+      #0b1414;
+  }
+
+  .work__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-cinematic);
+  }
+
+  .work__card:hover .work__img {
+    transform: scale(1.03);
+  }
+
+  .work__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.35);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px dashed rgba(0, 206, 209, 0.25);
+  }
+
+  .work__tags {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .work__tag {
+    padding: 5px 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-text);
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 206, 209, 0.35);
+    border-radius: var(--radius-btn);
+    backdrop-filter: blur(6px);
+  }
+
+  /* ── Body ─────────────────────────────────────────────── */
+  .work__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    padding: 22px;
+  }
+
+  .work__client {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .work__client-name {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .work__client-sep,
+  .work__industry {
+    color: var(--color-text-muted);
+  }
+
+  .work__card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+  }
+
+  .work__story {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .work__story-row dt {
+    margin-bottom: 2px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .work__story-row dd {
+    margin: 0;
+    font-family: var(--font-rokkitt);
+    font-size: 17px;
+    line-height: 1.25;
+    color: var(--color-text-muted);
+  }
+
+  /* ── Results ──────────────────────────────────────────── */
+  .work__results {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: auto 0 0;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .work__result {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end; /* top-align values when labels wrap */
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .work__result-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+
+  .work__result-label {
+    font-family: var(--font-rokkitt);
+    font-size: 14px;
+    line-height: 1.15;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* ── CTA ──────────────────────────────────────────────── */
+  .work__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 32px;
+    text-align: center;
+  }
+
+  .work__cta-text {
+    margin: 0;
+    font-family: var(--font-rokkitt);
+    font-size: 20px;
+    color: var(--color-text);
+  }
+
+  /* ── Tablet 768px+ ────────────────────────────────────── */
+  @media (min-width: 768px) {
+    .work {
+      padding-block: 44px 52px;
+    }
+
+    .work__inner {
+      width: min(100% - 64px, var(--container-max));
+    }
+
+    .work__head {
+      margin-bottom: 40px;
+    }
+
+    .work__grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .work__item--featured {
+      grid-column: 1 / -1;
+    }
+
+    .work__item--featured .work__card {
+      flex-direction: row;
+    }
+
+    .work__item--featured .work__media {
+      flex: 0 0 50%;
+      aspect-ratio: auto;
+      min-height: 360px;
+    }
+
+    .work__item--featured .work__placeholder {
+      border-bottom: none;
+      border-right: 1px dashed rgba(0, 206, 209, 0.25);
+    }
+
+    .work__item--featured .work__body {
+      padding: 28px;
+      justify-content: center;
+    }
+
+    .work__item--featured .work__card-title {
+      font-size: 1.75rem;
+    }
+
+    .work__item--featured .work__result-value {
+      font-size: 2rem;
+    }
+  }
+
+  /* ── Desktop 1024px+ ──────────────────────────────────── */
+  @media (min-width: 1024px) {
+    .work {
+      padding-block: 60px 70px;
+    }
+
+    .work__inner {
+      width: min(100% - 96px, var(--container-max));
+    }
+
+    .work__grid {
+      gap: 24px;
+    }
+
+    .work__item--featured .work__media {
+      flex-basis: 55%;
+      min-height: 420px;
+    }
+
+    .work__item--featured .work__body {
+      padding: 36px;
+      gap: 18px;
+    }
+
+    .work__item--featured .work__card-title {
+      font-size: 2rem;
+    }
+
+    .work__body {
+      padding: 26px;
+    }
+
+    .work__card-title {
+      font-size: 1.5rem;
+    }
+
+    .work__intro {
+      font-size: 20px;
+    }
+
+    .work__cta {
+      margin-top: 44px;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .work__inner {
+      width: var(--container-max);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work__card,
+    .work__img {
+      transition: none;
+    }
+  }
+</style>
