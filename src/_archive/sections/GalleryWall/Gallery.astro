@@ -1,0 +1,546 @@
+---
+/*
+ * Work Gallery — infinite auto-scrolling "wall" of reels, creatives and website screenshots.
+ * Columns scroll in alternating directions with faded top/bottom edges and a subtle 3D tilt
+ * on desktop. Purely decorative: tiles have no hover, click or pause interaction.
+ *
+ * HOW TO FILL THIS IN
+ * Put files in /public/images/work/ (images) or /public/videos/ (reels), then for each item set:
+ * - type:   'reel' (9:16 video/image) · 'creative' (4:5 ad or post) · 'website' (16:10 screenshot)
+ *           · 'video' (16:9 landscape video)
+ * - image:  path to an image (also used as the video poster). null → shows a placeholder.
+ *           Video posters live in /public/images/work/posters/.
+ * - video:  optional path to an .mp4 (best for reels). Plays muted on loop while on screen.
+ * - client: optional — who it was for · caption: short description (e.g. "Launch reel · 120k views").
+ * Add as many items as you like; they are spread across the columns automatically.
+ * Website screenshots: add { type: 'website', caption: '…', image: '/images/work/<file>.png' }.
+ */
+type GalleryType = 'reel' | 'creative' | 'website' | 'video';
+
+type GalleryItem = {
+  type: GalleryType;
+  client?: string;
+  caption: string;
+  image: string | null;
+  video?: string;
+};
+
+// Order alternates types: even positions fill column 1, odd positions column 2.
+const items: GalleryItem[] = [
+  { type: 'reel', caption: 'Gym promo reel', image: '/images/work/posters/shai-ad.jpg', video: '/videos/shai-ad.mp4' },
+  { type: 'creative', caption: 'Women 40+ · Ad creative', image: '/images/work/women-40-support.png' },
+  { type: 'creative', caption: '6-Week Challenge · Ad creative', image: '/images/work/southbourne-women-wanted.png' },
+  { type: 'reel', caption: 'Spiritual content reel', image: '/images/work/posters/shiv-bhakti-reel.jpg', video: '/videos/shiv-bhakti-reel.mp4' },
+  { type: 'reel', caption: 'Gym promo reel', image: '/images/work/posters/aeai-ad.jpg', video: '/videos/aeai-ad.mp4' },
+  { type: 'creative', caption: 'Brain health · Post', image: '/images/work/brain-health.jpg' },
+  { type: 'creative', caption: 'Gym Buddy · Post', image: '/images/work/gym-buddy-reset.jpg' },
+  { type: 'reel', caption: 'Offer reel · Places limited', image: '/images/work/posters/places-limited.jpg', video: '/videos/places-limited.mp4' },
+  { type: 'video', caption: 'Talking-head video', image: '/images/work/posters/office-talk.jpg', video: '/videos/office-talk.mp4' },
+  { type: 'creative', caption: 'Lock in · Post', image: '/images/work/lock-in-bro.jpg' },
+];
+
+const typeLabel: Record<GalleryType, string> = {
+  reel: 'Reel',
+  creative: 'Ad / Post',
+  website: 'Website',
+  video: 'Video',
+};
+
+const placeholderLabel: Record<GalleryType, string> = {
+  reel: 'Add reel (9:16)',
+  creative: 'Add creative (4:5)',
+  website: 'Add screenshot (16:10)',
+  video: 'Add video (16:9)',
+};
+
+/*
+ * Column layout — every item appears in exactly ONE column, so the same piece is never
+ * on screen twice. Each column loops only its own items, which means a column must be
+ * taller than the visible wall plus its tallest tile, or its loop copy would show at the
+ * same time. For each breakpoint we use the most columns (up to its max) that satisfy
+ * that; with few items the wall uses fewer, wider columns. Adding items (e.g. website
+ * screenshots) automatically unlocks more columns.
+ */
+const tileRatio: Record<GalleryType, number> = { reel: 16 / 9, creative: 5 / 4, website: 10 / 16, video: 9 / 16 };
+
+type Layout = { name: 'mobile' | 'tablet' | 'desktop'; maxCols: number; width: number; wallH: number; gap: number };
+// width = widest the wall gets at that breakpoint (worst case for tile height vs wall height)
+const layouts: Layout[] = [
+  { name: 'mobile', maxCols: 2, width: 280, wallH: 560, gap: 12 },
+  { name: 'tablet', maxCols: 3, width: 704, wallH: 620, gap: 16 },
+  { name: 'desktop', maxCols: 4, width: 1264, wallH: 720, gap: 20 },
+];
+const VISIBLE = 0.82; // share of the wall not hidden by the top/bottom fade
+
+const distribute = (n: number, colW: number, gap: number) => {
+  const cols: { items: GalleryItem[]; h: number; maxTile: number }[] = Array.from({ length: n }, () => ({ items: [], h: 0, maxTile: 0 }));
+  for (const item of items) {
+    const th = colW * tileRatio[item.type];
+    const col = cols.reduce((a, b) => (b.h < a.h ? b : a)); // shortest column gets the next item
+    col.items.push(item);
+    col.h += th + gap;
+    col.maxTile = Math.max(col.maxTile, th);
+  }
+  return cols;
+};
+
+const buildColumns = ({ maxCols, width, wallH, gap }: Layout) => {
+  for (let n = maxCols; n >= 2; n--) {
+    const colW = (width - gap * (n - 1)) / n;
+    const cols = distribute(n, colW, gap);
+    if (cols.every((c) => c.items.length && c.h >= wallH * VISIBLE + c.maxTile)) return cols.map((c) => c.items);
+  }
+  // Too few items for even 2 unique columns: 2 columns, each repeating its own items.
+  return distribute(2, 1, 0).map((c) => {
+    const out = [...c.items];
+    while (out.length && out.length < 4) out.push(...c.items);
+    return out;
+  });
+};
+
+const walls = layouts.map((l) => ({ name: l.name, columns: buildColumns(l) }));
+
+// Seconds per tile — lower is faster. Each column gets a slightly different speed.
+const speeds = [7, 9, 8, 10];
+---
+
+<section id="gallery" class="gallery" aria-labelledby="gallery-title" data-scene data-gallery>
+  <div class="gallery__inner">
+    <header class="gallery__head" data-scene-item>
+      <p class="gallery__label">Content Gallery</p>
+      <h2 id="gallery-title" class="gallery__title">Content That Stops The Scroll</h2>
+      <p class="gallery__intro">
+        Reels, ad creatives and websites we've made for local businesses.
+      </p>
+    </header>
+
+    <div class="gallery__stage" data-scene-item>
+      <div class="gallery__glow" aria-hidden="true"></div>
+      {walls.map(({ name, columns }) => (
+      <div
+        class:list={['gallery__wall', `gallery__wall--${name}`]}
+        style={`--cols: ${columns.length}`}
+        data-gallery-wall
+      >
+        {columns.map((col, c) => (
+          <div
+            class:list={['gallery__col', `gallery__col--${c + 1}`, { 'gallery__col--down': c % 2 === 1 }]}
+            style={`--dur: ${col.length * speeds[c]}s`}
+          >
+            <ul class="gallery__track">
+              {[0, 1].map((copy) =>
+                col.map((item) => (
+                  <li class="gallery__item" aria-hidden={copy === 1 ? 'true' : undefined}>
+                    <figure class:list={['gallery__tile', `gallery__tile--${item.type}`]}>
+                      {item.video ? (
+                        <video
+                          class="gallery__asset"
+                          src={item.video}
+                          poster={item.image ?? undefined}
+                          muted
+                          loop
+                          playsinline
+                          preload="none"
+                          tabindex="-1"
+                          data-gallery-video
+                        />
+                      ) : item.image ? (
+                        <img
+                          class="gallery__asset"
+                          src={item.image}
+                          alt={copy === 0 ? `${typeLabel[item.type]}${item.client ? ` for ${item.client}` : ''}: ${item.caption}` : ''}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div class="gallery__placeholder">
+                          {item.type === 'reel' ? (
+                            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                              <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M9 8.5v7l6-3.5-6-3.5Z" />
+                              <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" />
+                            </svg>
+                          ) : item.type === 'website' ? (
+                            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                              <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                              <path fill="none" stroke="currentColor" stroke-width="1.5" d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01" stroke-linecap="round" />
+                            </svg>
+                          ) : (
+                            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                              <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 11 5-5 4 4 2-2 5 5M15.5 9.5h.01" />
+                            </svg>
+                          )}
+                          <span>{placeholderLabel[item.type]}</span>
+                        </div>
+                      )}
+                      <span class="gallery__badge">{typeLabel[item.type]}</span>
+                      <figcaption class="gallery__caption">
+                        {item.client && <span class="gallery__client">{item.client}</span>}
+                        <span class="gallery__desc">{item.caption}</span>
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+        ))}
+      </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  function initGallery(root: HTMLElement) {
+    // One wall per breakpoint; only the one for the current screen size is displayed.
+    const walls = root.querySelectorAll<HTMLElement>('[data-gallery-wall]');
+    if (!walls.length || !('IntersectionObserver' in window)) return;
+
+    const videos = root.querySelectorAll<HTMLVideoElement>('[data-gallery-video]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Pause the marquee (and videos) while the section is off screen to save CPU/battery.
+    const pauseIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const wall = entry.target as HTMLElement;
+          wall.classList.toggle('is-paused', !entry.isIntersecting);
+          if (!entry.isIntersecting) wall.querySelectorAll<HTMLVideoElement>('[data-gallery-video]').forEach((v) => v.pause());
+        });
+      },
+      { rootMargin: '100px' },
+    );
+    walls.forEach((w) => pauseIO.observe(w));
+
+    if (!videos.length || reduceMotion) return;
+
+    // Play each reel only while it is actually visible inside the wall.
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        });
+      },
+      { threshold: 0.3 },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(initGallery);
+</script>
+
+<style>
+  /* ── Section ──────────────────────────────────────────── */
+  .gallery {
+    --wall-h: 560px;
+    --col-gap: 12px;
+    --fade: 18%;
+
+    padding-block: 40px 48px;
+    background: transparent;
+    overflow: hidden; /* clip the tilted wall's corners */
+  }
+
+  .gallery__inner {
+    width: min(100% - 40px, var(--container-max));
+    margin-inline: auto;
+  }
+
+  /* ── Header ───────────────────────────────────────────── */
+  .gallery__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .gallery__label {
+    margin: 0;
+    font-family: var(--font-dancing);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: normal;
+    color: var(--color-accent);
+  }
+
+  .gallery__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+  }
+
+  .gallery__intro {
+    margin: 0;
+    max-width: 560px;
+    font-family: var(--font-rokkitt);
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+  }
+
+  /* ── Stage + ambient glow ─────────────────────────────── */
+  .gallery__stage {
+    position: relative;
+  }
+
+  .gallery__glow {
+    position: absolute;
+    inset: 10% 15%;
+    background: radial-gradient(ellipse at center, rgba(0, 206, 209, 0.18) 0%, transparent 65%);
+    filter: blur(40px);
+    pointer-events: none;
+    animation: gallery-breathe 8s ease-in-out infinite;
+  }
+
+  @keyframes gallery-breathe {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+
+  /* ── Wall (faded top + bottom) ────────────────────────── */
+  .gallery__wall {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 2), 1fr);
+    gap: var(--col-gap);
+    height: var(--wall-h);
+    overflow: hidden;
+    pointer-events: none; /* purely decorative: no hover, click or pause */
+    user-select: none;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent 100%
+    );
+  }
+
+  .gallery__wall--tablet,
+  .gallery__wall--desktop {
+    display: none;
+  }
+
+  /* ── Infinite vertical marquee ────────────────────────── */
+  .gallery__track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    animation: gallery-up var(--dur, 40s) linear infinite;
+    will-change: transform;
+  }
+
+  .gallery__col--down .gallery__track {
+    animation-name: gallery-down;
+  }
+
+  /* Track holds the column's tiles twice, so moving by exactly 50% loops seamlessly. */
+  @keyframes gallery-up {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, -50%, 0); }
+  }
+
+  @keyframes gallery-down {
+    from { transform: translate3d(0, -50%, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+
+  .gallery__wall.is-paused .gallery__track {
+    animation-play-state: paused;
+  }
+
+  .gallery__item {
+    /* margin (not flex gap) keeps both copies identical in height → exact -50% loop */
+    padding-bottom: var(--col-gap);
+  }
+
+  /* ── Tile ─────────────────────────────────────────────── */
+  .gallery__tile {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 70% 25%, var(--color-accent-glow) 0%, transparent 60%),
+      #0b1414;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-card);
+  }
+
+  .gallery__tile--reel { aspect-ratio: 9 / 16; }
+  .gallery__tile--creative { aspect-ratio: 4 / 5; }
+  .gallery__tile--website { aspect-ratio: 16 / 10; }
+  .gallery__tile--video { aspect-ratio: 16 / 9; }
+
+  .gallery__asset {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gallery__tile--website .gallery__asset {
+    object-position: top center;
+  }
+
+  .gallery__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 12px 48px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.35);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .gallery__tile--website .gallery__placeholder {
+    padding-top: 30px;
+  }
+
+  .gallery__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 5px 9px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-text);
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 206, 209, 0.35);
+    border-radius: var(--radius-btn);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Caption overlays the bottom of the tile */
+  .gallery__caption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 28px 12px 12px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 55%, transparent 100%);
+  }
+
+  .gallery__client {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  .gallery__desc {
+    font-family: var(--font-rokkitt);
+    font-size: 14px;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Tablet 768px+ ────────────────────────────────────── */
+  @media (min-width: 768px) {
+    .gallery {
+      --wall-h: 620px;
+      --col-gap: 16px;
+      padding-block: 44px 52px;
+    }
+
+    .gallery__inner {
+      width: min(100% - 64px, var(--container-max));
+    }
+
+    .gallery__head {
+      margin-bottom: 36px;
+    }
+
+    .gallery__wall--mobile { display: none; }
+    .gallery__wall--tablet { display: grid; }
+  }
+
+  /* ── Desktop 1024px+ — 4 columns + 3D tilt ────────────── */
+  @media (min-width: 1024px) {
+    .gallery {
+      --wall-h: 720px;
+      --col-gap: 20px;
+      padding-block: 60px 40px;
+    }
+
+    .gallery__inner {
+      width: min(100% - 96px, var(--container-max));
+    }
+
+    .gallery__intro {
+      font-size: 20px;
+    }
+
+    .gallery__head {
+      margin-bottom: 20px;
+    }
+
+    .gallery__stage {
+      perspective: 1600px;
+    }
+
+    .gallery__wall--tablet { display: none; }
+    .gallery__wall--desktop { display: grid; }
+
+    .gallery__wall {
+      transform: rotateX(14deg) rotateZ(-4deg) scale(1.02);
+      transform-origin: center top;
+      /* fade the sides too, so the tilted edges melt into the background */
+      -webkit-mask-image:
+        linear-gradient(to bottom, transparent 0%, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%),
+        linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to bottom, transparent 0%, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%),
+        linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    /* Stagger the columns vertically for a more organic wall */
+    .gallery__col--2 { margin-top: -60px; }
+    .gallery__col--3 { margin-top: -20px; }
+    .gallery__col--4 { margin-top: -90px; }
+  }
+
+  @media (min-width: 1440px) {
+    .gallery__inner {
+      width: var(--container-max);
+    }
+  }
+
+  /* ── Reduced motion: static wall ──────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__track,
+    .gallery__glow {
+      animation: none;
+    }
+  }
+</style>

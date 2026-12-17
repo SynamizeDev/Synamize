@@ -7,7 +7,7 @@
  * - image: path to a screenshot/mockup in /public/images/work/ (e.g. '/images/work/acme.jpg').
  *          Leave as null to show the "add project image" placeholder.
  * - results: exactly 3 numbers work best (value + short label).
- * - The FIRST entry is shown as the large featured card.
+ * - All three cards sit side by side in one row on desktop.
  * Only publish client names and numbers you have permission to share.
  */
 type CaseStudy = {
@@ -24,51 +24,55 @@ type CaseStudy = {
 
 const caseStudies: CaseStudy[] = [
   {
-    client: '[Client Name]',
-    industry: '[Industry · City]',
-    tags: ['Meta Ads', 'Website', 'Automation'],
-    title: '[Headline result, e.g. "From 5 to 60 enquiries a month in 90 days"]',
-    challenge:
-      '[What was the client struggling with before working with you? 1–2 sentences.]',
-    solution:
-      '[What did you build or run for them? Mention the services and the approach. 1–2 sentences.]',
-    results: [
-      { value: '+XX%', label: '[Leads / enquiries]' },
-      { value: 'XXk', label: '[Views / reach]' },
-      { value: 'X.Xx', label: '[ROAS / bookings]' },
-    ],
-    image: null,
-    imageAlt: '[Client Name] project preview',
-  },
-  {
-    client: '[Client Name]',
-    industry: '[Industry · City]',
+    client: 'Fitness Studio',
+    industry: 'Gym · Paphos, Cyprus',
     tags: ['Social Media', 'Content'],
-    title: '[Headline result]',
-    challenge: '[What was the problem? 1 sentence.]',
-    solution: '[What did you do? 1 sentence.]',
+    title: 'From zero to 5–10 organic consultation calls a month',
+    challenge:
+      'A great local gym whose social media brought in no consultation calls at all.',
+    solution:
+      'We took over their Instagram with daily posts from every angle: training tips, transformations, coaches and the gym floor. No ads, just content.',
     results: [
-      { value: '+XX%', label: '[Followers]' },
-      { value: 'XXk', label: '[Reel views]' },
-      { value: 'XX', label: '[New customers]' },
+      { value: '5–10', label: 'Organic calls / month' },
+      { value: '€0', label: 'Spent on ads' },
+      { value: '6+ Mo', label: 'Partnership, still going' },
     ],
     image: null,
-    imageAlt: '[Client Name] project preview',
+    imageAlt: 'Fitness studio in Paphos, Instagram results',
   },
   {
-    client: '[Client Name]',
-    industry: '[Industry · City]',
-    tags: ['Website', 'Lead Generation'],
-    title: '[Headline result]',
-    challenge: '[What was the problem? 1 sentence.]',
-    solution: '[What did you do? 1 sentence.]',
+    client: 'Faith Creator',
+    industry: 'Religious niche · Instagram',
+    tags: ['Instagram Growth', 'Strategy', 'Hooks'],
+    title: '10k to 75k followers in 90 days, and still growing',
+    challenge:
+      'A personal creator with 10k followers who wanted the page to grow and start earning.',
+    solution:
+      'We rebuilt the content strategy and hooks so every Reel was made to be shared. One Reel alone passed 10M views.',
     results: [
-      { value: 'X Days', label: '[To launch]' },
-      { value: '+XX%', label: '[Conversion rate]' },
-      { value: 'XX', label: '[Bookings / month]' },
+      { value: '75k', label: 'Followers (from 10k)' },
+      { value: '15M+', label: 'Views' },
+      { value: '5+', label: 'Brand deals' },
     ],
     image: null,
-    imageAlt: '[Client Name] project preview',
+    imageAlt: 'Religious niche creator, Instagram growth results',
+  },
+  {
+    client: 'FinancePlan.in',
+    industry: 'Our own brand · Finance',
+    tags: ['Instagram', 'Content', 'Theme Page'],
+    title: '100M+ lifetime views on our own finance page',
+    challenge:
+      'We wanted proof that our system works, so we built our own finance page from scratch.',
+    solution:
+      'One year of hook-led Instagram content using the same playbook we run for clients. The page now brings us clients and leads.',
+    results: [
+      { value: '100M+', label: 'Lifetime views' },
+      { value: '50k', label: 'Followers' },
+      { value: '32M+', label: 'Views on one Reel' },
+    ],
+    image: null,
+    imageAlt: 'FinancePlan.in Instagram page results',
   },
 ];
 ---
@@ -84,8 +88,8 @@ const caseStudies: CaseStudy[] = [
     </header>
 
     <ul class="work__grid" data-scene-items>
-      {caseStudies.map((study, index) => (
-        <li class:list={['work__item', { 'work__item--featured': index === 0 }]} data-scene-item>
+      {caseStudies.map((study) => (
+        <li class="work__item" data-scene-item>
           <article class="work__card">
             <div class="work__media">
               {study.image ? (
@@ -432,40 +436,7 @@ const caseStudies: CaseStudy[] = [
     }
 
     .work__grid {
-      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
-    }
-
-    .work__item--featured {
-      grid-column: 1 / -1;
-    }
-
-    .work__item--featured .work__card {
-      flex-direction: row;
-    }
-
-    .work__item--featured .work__media {
-      flex: 0 0 50%;
-      aspect-ratio: auto;
-      min-height: 360px;
-    }
-
-    .work__item--featured .work__placeholder {
-      border-bottom: none;
-      border-right: 1px dashed rgba(0, 206, 209, 0.25);
-    }
-
-    .work__item--featured .work__body {
-      padding: 28px;
-      justify-content: center;
-    }
-
-    .work__item--featured .work__card-title {
-      font-size: 1.75rem;
-    }
-
-    .work__item--featured .work__result-value {
-      font-size: 2rem;
     }
   }
 
@@ -480,29 +451,20 @@ const caseStudies: CaseStudy[] = [
     }
 
     .work__grid {
-      gap: 24px;
-    }
-
-    .work__item--featured .work__media {
-      flex-basis: 55%;
-      min-height: 420px;
-    }
-
-    .work__item--featured .work__body {
-      padding: 36px;
-      gap: 18px;
-    }
-
-    .work__item--featured .work__card-title {
-      font-size: 2rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
     }
 
     .work__body {
-      padding: 26px;
+      padding: 22px;
     }
 
     .work__card-title {
-      font-size: 1.5rem;
+      font-size: 1.3rem;
+    }
+
+    .work__result-value {
+      font-size: 1.375rem;
     }
 
     .work__intro {
