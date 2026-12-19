@@ -1,5 +1,4 @@
 ---
-import TrustBar from '../TrustBar/TrustBar.astro';
 ---
 
 <div class="hero-region">
@@ -45,7 +44,6 @@ import TrustBar from '../TrustBar/TrustBar.astro';
     </div>
   </section>
 
-  <TrustBar />
 </div>
 
 <style>
@@ -63,7 +61,6 @@ import TrustBar from '../TrustBar/TrustBar.astro';
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    min-height: 520px;
   }
   .hero-region__backdrop {
     position: absolute;
@@ -91,7 +88,7 @@ import TrustBar from '../TrustBar/TrustBar.astro';
     z-index: var(--z-base);
     flex: 1 1 auto;
     padding-top: 144px;
-    padding-bottom: 0;
+    padding-bottom: 8px;
     background: transparent;
   }
 
@@ -271,7 +268,6 @@ import TrustBar from '../TrustBar/TrustBar.astro';
       --hero-sub-size: 22px;
       --hero-sub-lh: 26px;
 
-      min-height: 640px;
     }
 
     .hero {
@@ -311,7 +307,6 @@ import TrustBar from '../TrustBar/TrustBar.astro';
       --hero-sub-size: 26px;
       --hero-sub-lh: 1.25;
 
-      min-height: 760px;
     }
 
     .hero {
@@ -358,8 +353,6 @@ import TrustBar from '../TrustBar/TrustBar.astro';
       --hero-sub-size: 28px;
       --hero-sub-lh: 32px;
 
-      height: var(--hero-bg-height);
-      min-height: var(--hero-bg-height);
     }
 
     .hero-region__photo {
