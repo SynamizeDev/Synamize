@@ -22,55 +22,17 @@ const links = [
     </ul>
 
     <a href="#" class="btn btn--gradient nav__cta" data-calendly-popup>Lets Connect</a>
-
-    <button
-      type="button"
-      class="nav__toggle"
-      aria-label="Open menu"
-      aria-expanded="false"
-      aria-controls="nav-drawer"
-      data-nav-toggle
-    >
-      <span></span><span></span>
-    </button>
   </nav>
-
-  <div class="nav__drawer" id="nav-drawer" data-nav-drawer hidden>
-    {links.map((l) => (
-      <a href={l.href} class="nav__drawer-link">{l.label}</a>
-    ))}
-    <a href="#" class="btn btn--gradient nav__drawer-cta" data-calendly-popup>Lets Connect</a>
-  </div>
 </header>
 
 <script>
   const nav = document.querySelector('[data-nav]');
-  const toggle = document.querySelector('[data-nav-toggle]');
-  const drawer = document.querySelector('[data-nav-drawer]');
 
   window.addEventListener(
     'scroll',
     () => nav?.classList.toggle('nav--solid', window.scrollY > 60),
     { passive: true }
   );
-
-  toggle?.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!open));
-    toggle.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
-    if (drawer) drawer.hidden = open;
-    document.body.style.overflow = open ? '' : 'hidden';
-  });
-
-  drawer?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      if (!toggle || !drawer) return;
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Open menu');
-      drawer.hidden = true;
-      document.body.style.overflow = '';
-    });
-  });
 </script>
 
 <style>
@@ -125,67 +87,11 @@ const links = [
   }
 
   .nav__cta {
-    display: none;
+    display: inline-flex;
     flex-shrink: 0;
     width: auto;
     padding-inline: 20px;
     box-sizing: border-box;
-  }
-
-  .nav__toggle {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 7px;
-    width: 44px;
-    height: 44px;
-    padding: 4px;
-  }
-
-  .nav__toggle span {
-    display: block;
-    width: 22px;
-    height: 1px;
-    background: var(--color-white);
-    transition: transform 0.35s var(--ease-luxury), opacity 0.35s var(--ease-luxury);
-  }
-
-  .nav__toggle[aria-expanded='true'] span:first-child {
-    transform: translateY(4px) rotate(45deg);
-  }
-
-  .nav__toggle[aria-expanded='true'] span:last-child {
-    transform: translateY(-4px) rotate(-45deg);
-  }
-
-  .nav__drawer {
-    position: fixed;
-    inset: 65px 0 0;
-    z-index: calc(var(--z-nav) - 1);
-    background: var(--color-black);
-    padding: 32px 20px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    border-top: 1px solid var(--color-border);
-    overflow-y: auto;
-  }
-
-  .nav__drawer[hidden] {
-    display: none;
-  }
-
-  .nav__drawer-link {
-    font-family: var(--font-accent);
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 1;
-    color: var(--color-white);
-  }
-
-  .nav__drawer-cta {
-    align-self: flex-start;
-    margin-top: 8px;
   }
 
   /* Tablet (768–1023px) */
@@ -201,11 +107,6 @@ const links = [
     .nav__logo-img {
       width: 104px;
     }
-
-    .nav__drawer {
-      inset: 75px 0 0;
-      padding-inline: 32px;
-    }
   }
 
   /* Laptop (1024–1439px) */
@@ -220,22 +121,6 @@ const links = [
 
     .nav__logo-img {
       width: 110px;
-    }
-
-    .nav__cta {
-      display: inline-flex;
-    }
-
-    .nav__toggle {
-      display: none;
-    }
-
-    .nav__drawer {
-      display: none !important;
-    }
-
-    .nav__drawer {
-      inset: 85px 0 0;
     }
   }
 

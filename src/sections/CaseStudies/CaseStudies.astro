@@ -6,7 +6,6 @@
  * Replace each [bracketed] placeholder with real project details.
  * - image: path to a screenshot/mockup in /public/images/work/ (e.g. '/images/work/acme.jpg').
  *          Leave as null to show the "add project image" placeholder.
- * - results: exactly 3 numbers work best (value + short label).
  * - All three cards sit side by side in one row on desktop.
  * Only publish client names and numbers you have permission to share.
  */
@@ -17,7 +16,6 @@ type CaseStudy = {
   title: string;
   challenge: string;
   solution: string;
-  results: { value: string; label: string }[];
   image: string | null;
   imageAlt: string;
 };
@@ -27,18 +25,13 @@ const caseStudies: CaseStudy[] = [
     client: 'Fitness Studio',
     industry: 'Gym · Paphos, Cyprus',
     tags: ['Social Media', 'Content'],
-    title: 'From zero to 5–10 organic consultation calls a month',
+    title: 'From zero to 7+ consultation calls in the first month',
     challenge:
       'A great local gym whose social media brought in no consultation calls at all.',
     solution:
       'We took over their Instagram with daily posts from every angle: training tips, transformations, coaches and the gym floor. No ads, just content.',
-    results: [
-      { value: '5–10', label: 'Organic calls / month' },
-      { value: '€0', label: 'Spent on ads' },
-      { value: '6+ Mo', label: 'Partnership, still going' },
-    ],
-    image: null,
-    imageAlt: 'Fitness studio in Paphos, Instagram results',
+    image: '/images/work/case-fitness-studio.webp',
+    imageAlt: 'Turning content into consultations: organic consultation calls from the first month, zero ad spend',
   },
   {
     client: 'Faith Creator',
@@ -48,31 +41,21 @@ const caseStudies: CaseStudy[] = [
     challenge:
       'A personal creator with 10k followers who wanted the page to grow and start earning.',
     solution:
-      'We rebuilt the content strategy and hooks so every Reel was made to be shared. One Reel alone passed 10M views.',
-    results: [
-      { value: '75k', label: 'Followers (from 10k)' },
-      { value: '15M+', label: 'Views' },
-      { value: '5+', label: 'Brand deals' },
-    ],
-    image: null,
-    imageAlt: 'Religious niche creator, Instagram growth results',
+      "We handled the page's overall growth, from content to strategy. One Reel alone passed 10M views.",
+    image: '/images/work/case-faith-creator.webp',
+    imageAlt: '10K to 75K Instagram followers in 90 days, 15M+ views, multiple brand partnerships',
   },
   {
     client: 'FinancePlan.in',
     industry: 'Our own brand · Finance',
     tags: ['Instagram', 'Content', 'Theme Page'],
-    title: '100M+ lifetime views on our own finance page',
+    title: '100M+ lifetime views on our own page',
     challenge:
       'We wanted proof that our system works, so we built our own finance page from scratch.',
     solution:
       'One year of hook-led Instagram content using the same playbook we run for clients. The page now brings us clients and leads.',
-    results: [
-      { value: '100M+', label: 'Lifetime views' },
-      { value: '50k', label: 'Followers' },
-      { value: '32M+', label: 'Views on one Reel' },
-    ],
-    image: null,
-    imageAlt: 'FinancePlan.in Instagram page results',
+    image: '/images/work/case-financeplan.webp',
+    imageAlt: '100M+ lifetime Instagram views, 50K+ followers',
   },
 ];
 ---
@@ -83,7 +66,7 @@ const caseStudies: CaseStudy[] = [
       <p class="work__label">Our Work</p>
       <h2 id="work-title" class="work__title">Real Businesses. Real Results.</h2>
       <p class="work__intro">
-        A look at what we've built for local businesses, and the numbers it moved.
+        A look at what we've built for businesses and personal brands, and the numbers it moved.
       </p>
     </header>
 
@@ -138,15 +121,6 @@ const caseStudies: CaseStudy[] = [
                   <dt>What we did</dt>
                   <dd>{study.solution}</dd>
                 </div>
-              </dl>
-
-              <dl class="work__results">
-                {study.results.map((r) => (
-                  <div class="work__result">
-                    <dt class="work__result-label">{r.label}</dt>
-                    <dd class="work__result-value">{r.value}</dd>
-                  </div>
-                ))}
               </dl>
             </div>
           </article>
@@ -369,41 +343,6 @@ const caseStudies: CaseStudy[] = [
     color: var(--color-text-muted);
   }
 
-  /* ── Results ──────────────────────────────────────────── */
-  .work__results {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: auto 0 0;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .work__result {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end; /* top-align values when labels wrap */
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .work__result-value {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--color-accent);
-  }
-
-  .work__result-label {
-    font-family: var(--font-rokkitt);
-    font-size: 14px;
-    line-height: 1.15;
-    color: var(--color-text-muted);
-    overflow-wrap: anywhere;
-  }
-
   /* ── CTA ──────────────────────────────────────────────── */
   .work__cta {
     display: flex;
@@ -461,10 +400,6 @@ const caseStudies: CaseStudy[] = [
 
     .work__card-title {
       font-size: 1.3rem;
-    }
-
-    .work__result-value {
-      font-size: 1.375rem;
     }
 
     .work__intro {
