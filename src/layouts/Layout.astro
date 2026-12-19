@@ -54,9 +54,50 @@ interface Props {
 
 
 
-const { title, description, image = '/favicon.svg', noIndex = false } = Astro.props;
+const { title, description, image = '/og-image.png', noIndex = false } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://synamize.agency');
+const siteURL = Astro.site ?? new URL('https://www.synamize.com');
+const canonicalURL = new URL(Astro.url.pathname, siteURL);
+// Social apps need an absolute URL to a PNG/JPG (not SVG) for link previews.
+const imageURL = new URL(image, siteURL);
+
+// Business info for Google (structured data). Only facts that are public on the site.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': new URL('/#organization', siteURL).href,
+      name: 'Synamize',
+      url: siteURL.href,
+      logo: new URL('/logo-square.png', siteURL).href,
+      image: new URL('/og-image.png', siteURL).href,
+      description:
+        'Synamize helps businesses and personal brands grow with content, social media management, paid advertising, websites and automation.',
+      email: 'admin@synamize.com',
+      founder: [
+        { '@type': 'Person', name: 'Jay Prajapat' },
+        { '@type': 'Person', name: 'Jatin Prajapat' },
+      ],
+      sameAs: ['https://www.instagram.com/synamize', 'https://www.linkedin.com/company/synamize'],
+      knowsAbout: [
+        'Social media management',
+        'Instagram growth',
+        'Content creation',
+        'Meta ads management',
+        'Website development',
+        'Business automation',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#website', siteURL).href,
+      name: 'Synamize',
+      url: siteURL.href,
+      publisher: { '@id': new URL('/#organization', siteURL).href },
+    },
+  ],
+};
 
 ---
 
@@ -97,7 +138,27 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://synamize
 
     <meta property="og:url" content={canonicalURL} />
 
-    <meta property="og:image" content={image} />
+    <meta property="og:site_name" content="Synamize" />
+
+    <meta property="og:image" content={imageURL} />
+
+    <meta property="og:image:width" content="1200" />
+
+    <meta property="og:image:height" content="630" />
+
+    <meta property="og:image:alt" content="Synamize: Turn your content into customers and real growth" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="twitter:title" content={title} />
+
+    <meta name="twitter:description" content={description} />
+
+    <meta name="twitter:image" content={imageURL} />
+
+    <link rel="apple-touch-icon" href="/logo-square.png" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
     <link rel="stylesheet" href="https://assets.calendly.com/assets/external/widget.css" />
 
