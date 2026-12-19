@@ -21,6 +21,7 @@ const reasons = [
     text: 'We combine content, advertising, websites, and automation into one system designed to help your business grow consistently.',
   },
 ];
+
 ---
 
 <section id="why" class="why" aria-labelledby="why-heading" data-scene>
@@ -60,6 +61,7 @@ const reasons = [
               decoding="async"
               aria-hidden="true"
             />
+            <div class="why__card-art" aria-hidden="true"></div>
             <div class="why__card-content">
               <p class="why__card-label">{reason.label}</p>
               <div class="why__card-body">
@@ -231,6 +233,46 @@ const reasons = [
     filter: hue-rotate(-33deg) brightness(1.2) saturate(1.2);
   }
 
+  /* Subtle art on the right: thin rings from the edge over a faint dot grid */
+  .why__card-art {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 60%;
+    z-index: 1;
+    pointer-events: none;
+    --art-y: 50%;
+  }
+
+  .why__card-art::before,
+  .why__card-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .why__card-art::before {
+    background-image: radial-gradient(rgb(0 206 209 / 0.28) 1px, transparent 1.5px);
+    background-size: 14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 120% at 100% var(--art-y), #000 0%, transparent 70%);
+    mask-image: radial-gradient(ellipse 70% 120% at 100% var(--art-y), #000 0%, transparent 70%);
+  }
+
+  .why__card-art::after {
+    background: repeating-radial-gradient(
+      circle at 100% var(--art-y),
+      transparent 0 27px,
+      rgb(0 206 209 / 0.22) 27px 28px,
+      transparent 28px 36px
+    );
+    -webkit-mask-image: radial-gradient(circle at 100% var(--art-y), #000 0%, transparent 260px);
+    mask-image: radial-gradient(circle at 100% var(--art-y), #000 0%, transparent 260px);
+  }
+
+  li:nth-child(even) .why__card-art {
+    --art-y: 15%;
+  }
+
   .why__card-content {
     position: relative;
     z-index: 3;
@@ -313,6 +355,7 @@ const reasons = [
     .why__card {
       min-height: 150px;
     }
+
 
     .why__card-text {
       font-size: 19px;
