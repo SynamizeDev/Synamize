@@ -120,6 +120,8 @@ const structuredData = {
     <link rel="preload" href={rokkitt700} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={criticalFontFace} />
 
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <title>{title}</title>
@@ -156,7 +158,9 @@ const structuredData = {
 
     <meta name="twitter:image" content={imageURL} />
 
-    <link rel="apple-touch-icon" href="/logo-square.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta name="theme-color" content="#00090A" />
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
