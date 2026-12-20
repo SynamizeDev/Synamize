@@ -3,13 +3,8 @@
 // The video only downloads when the visitor presses play.
 ---
 
-<section id="watch" class="vsl" aria-labelledby="vsl-title" data-scene>
+<section id="watch" class="vsl" aria-label="Watch the Synamize video" data-scene>
   <div class="vsl__inner">
-    <header class="vsl__head" data-scene-item>
-      <p class="vsl__label">Watch This First</p>
-      <h2 id="vsl-title" class="vsl__title">How We Turn Content Into Customers</h2>
-      <p class="vsl__intro">Two minutes. Real results, our simple system, and how to get started.</p>
-    </header>
 
     <div class="vsl__frame" data-scene-item>
       <video
@@ -62,40 +57,6 @@
     margin-inline: auto;
   }
 
-  .vsl__head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 28px;
-    text-align: center;
-  }
-
-  .vsl__label {
-    margin: 0;
-    font-family: var(--font-dancing);
-    font-size: 24px;
-    font-weight: 700;
-    line-height: normal;
-    color: var(--color-accent);
-  }
-
-  .vsl__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--color-text);
-  }
-
-  .vsl__intro {
-    margin: 0;
-    font-family: var(--font-rokkitt);
-    font-size: 18px;
-    line-height: 1.2;
-    color: var(--color-text-muted);
-  }
 
   .vsl__frame {
     position: relative;
@@ -180,13 +141,6 @@
       width: min(100% - 64px, 1080px);
     }
 
-    .vsl__title {
-      font-size: 32px;
-    }
-
-    .vsl__intro {
-      font-size: 19px;
-    }
 
     .vsl__frame {
       border-radius: 24px;
@@ -205,10 +159,6 @@
   @media (min-width: 1024px) {
     .vsl {
       padding-block: 56px 64px;
-    }
-
-    .vsl__title {
-      font-size: 40px;
     }
   }
 </style>
