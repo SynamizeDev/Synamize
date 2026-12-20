@@ -1,0 +1,284 @@
+---
+// Booking section: Cal.com calendar embedded inline.
+// Every "Book a call" button on the site links to #book.
+// Bookings get a Google Meet link automatically (set in Cal.com).
+const CAL_LINK = 'synamize-c0iwjb/strategy-call';
+const CAL_NAMESPACE = 'strategy-call';
+---
+
+<section id="book" class="book" aria-labelledby="book-title" data-scene>
+  <div class="book__inner">
+    <header class="book__head">
+      <div class="book__head-main" data-scene-item>
+        <p class="book__label">Book Your Call</p>
+        <h2 id="book-title" class="book__title">Let's Map Out Your Growth</h2>
+      </div>
+      <p class="book__intro" data-scene-item>
+        A free 30-minute strategy call with our team. Pick a time that suits you and you'll get a
+        Google Meet link straight away.
+      </p>
+    </header>
+
+    <div class="book__panel" data-scene-item>
+      <div
+        id="cal-booking"
+        class="book__cal"
+        data-cal-link={CAL_LINK}
+        data-cal-namespace={CAL_NAMESPACE}
+      >
+        <p class="book__loading">Loading calendar…</p>
+      </div>
+      <noscript>
+        <p class="book__fallback">
+          <a href={`https://cal.com/${CAL_LINK}`}>Open the booking page</a>
+        </p>
+      </noscript>
+    </div>
+  </div>
+</section>
+
+<style>
+  .book {
+    padding-block: 32px 40px;
+    scroll-margin-top: 72px;
+  }
+
+  .book__inner {
+    width: min(100% - 40px, var(--container-max));
+    margin-inline: auto;
+  }
+
+  .book__head {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .book__head-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .book__label {
+    margin: 0;
+    font-family: var(--font-dancing);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: normal;
+    color: var(--color-accent);
+  }
+
+  .book__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-text);
+  }
+
+  .book__intro {
+    margin: 0;
+    font-family: var(--font-rokkitt);
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  .book__panel {
+    position: relative;
+    padding: 8px;
+    background: var(--color-surface);
+    border: 1px solid rgb(0 206 209 / 0.25);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .book__cal {
+    position: relative;
+    width: 100%;
+    min-height: 560px;
+    overflow: auto;
+  }
+
+  .book__loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    font-family: var(--font-rokkitt);
+    font-size: 18px;
+    color: var(--color-text-muted);
+  }
+
+  .book__fallback {
+    margin: 0;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .book__fallback a {
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 768px) {
+    .book {
+      padding-block: 40px 48px;
+    }
+
+    .book__inner {
+      width: min(100% - 64px, var(--container-max));
+    }
+
+    .book__title {
+      font-size: 32px;
+    }
+
+    .book__intro {
+      font-size: 19px;
+    }
+
+    .book__panel {
+      padding: 16px;
+    }
+
+    .book__cal {
+      min-height: 620px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .book {
+      padding-block: 60px 70px;
+    }
+
+    .book__inner {
+      width: min(100% - 96px, var(--container-max));
+    }
+
+    .book__head {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 48px;
+    }
+
+    .book__head-main {
+      flex: 0 1 560px;
+      gap: 15px;
+    }
+
+    .book__title {
+      font-size: 36px;
+    }
+
+    .book__intro {
+      flex: 0 1 589px;
+      font-size: 20px;
+      text-align: right;
+    }
+
+    .book__panel {
+      padding: 24px;
+    }
+  }
+</style>
+
+<script>
+  // Load Cal.com only when the section is close to the screen, so it
+  // doesn't slow down the first page load.
+  const el = document.getElementById('cal-booking');
+
+  if (el) {
+    const calLink = el.dataset.calLink!;
+    const ns = el.dataset.calNamespace!;
+
+    const loadCal = () => {
+      const w = window as any;
+      (function (C: any, A: string, L: string) {
+        const p = (a: any, ar: any) => a.q.push(ar);
+        const d = C.document;
+        C.Cal =
+          C.Cal ||
+          function (...ar: any[]) {
+            const cal = C.Cal;
+            if (!cal.loaded) {
+              cal.ns = {};
+              cal.q = cal.q || [];
+              d.head.appendChild(d.createElement('script')).src = A;
+              cal.loaded = true;
+            }
+            if (ar[0] === L) {
+              const api: any = (...args: any[]) => p(api, args);
+              const namespace = ar[1];
+              api.q = api.q || [];
+              if (typeof namespace === 'string') {
+                cal.ns[namespace] = cal.ns[namespace] || api;
+                p(cal.ns[namespace], ar);
+                p(cal, ['initNamespace', namespace]);
+              } else p(cal, ar);
+              return;
+            }
+            p(cal, ar);
+          };
+      })(w, 'https://app.cal.com/embed/embed.js', 'init');
+
+      w.Cal('init', ns, { origin: 'https://app.cal.com' });
+      w.Cal.config = w.Cal.config || {};
+      w.Cal.config.forwardQueryParams = true;
+
+      w.Cal.ns[ns]('inline', {
+        elementOrSelector: '#cal-booking',
+        config: { layout: 'month_view', useSlotsViewOnSmallScreen: 'true', theme: 'dark' },
+        calLink,
+      });
+
+      w.Cal.ns[ns]('ui', {
+        theme: 'dark',
+        hideEventTypeDetails: false,
+        layout: 'month_view',
+        cssVarsPerTheme: {
+          dark: { 'cal-brand': '#00CED1', 'cal-brand-emphasis': '#00B3B6', 'cal-brand-text': '#00090A' },
+          light: { 'cal-brand': '#00CED1' },
+        },
+      });
+
+      // Remove the loading text once Cal.com has drawn the calendar.
+      w.Cal.ns[ns]('on', {
+        action: 'linkReady',
+        callback: () => el.querySelector('.book__loading')?.remove(),
+      });
+    };
+
+    // A click on any "book" button should load it straight away too.
+    let loaded = false;
+    const start = () => {
+      if (loaded) return;
+      loaded = true;
+      loadCal();
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            start();
+          }
+        },
+        { rootMargin: '800px 0px' },
+      );
+      io.observe(el);
+    } else {
+      start();
+    }
+
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element).closest?.('a[href="#book"]')) start();
+    });
+  }
+</script>

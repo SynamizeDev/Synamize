@@ -10,7 +10,6 @@ import Nav from '../components/Nav.astro';
 
 import SiteMotion from '../components/islands/SiteMotion';
 
-import Calendly from '../components/Calendly.astro';
 
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import urbanistLatin from '@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2?url';
@@ -164,7 +163,6 @@ const structuredData = {
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-    <link rel="stylesheet" href="https://assets.calendly.com/assets/external/widget.css" />
 
   </head>
 
@@ -182,7 +180,6 @@ const structuredData = {
 
     <SmoothScroll />
 
-    <Calendly />
 
   </body>
 
