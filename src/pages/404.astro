@@ -1,0 +1,84 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Page Not Found | Synamize"
+  description="The page you're looking for doesn't exist. Head back to Synamize or book a free strategy call."
+  noIndex={true}
+>
+  <main class="nf">
+    <div class="nf__inner">
+      <p class="nf__label">Error 404</p>
+      <h1 class="nf__title">This Page Doesn't Exist</h1>
+      <p class="nf__text">
+        The link may be broken or the page may have moved. Let's get you back on track.
+      </p>
+      <div class="nf__actions">
+        <a href="/" class="btn btn--gradient">Back To Home</a>
+        <a href="/#book" class="btn btn--gradient">Book A Free Call</a>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 120px 20px 80px;
+    text-align: center;
+  }
+
+  .nf__inner {
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nf__label {
+    margin: 0;
+    font-family: var(--font-dancing);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .nf__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+
+  .nf__text {
+    margin: 0;
+    font-family: var(--font-rokkitt);
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+  }
+
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .nf__title {
+      font-size: 48px;
+    }
+
+    .nf__text {
+      font-size: 21px;
+    }
+  }
+</style>

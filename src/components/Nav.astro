@@ -8,10 +8,15 @@ const links = [
   { href: '#team', label: 'Team' },
   { href: '#contact', label: 'Contact' },
 ];
+
+// On pages other than the homepage (e.g. the 404 page), links must go back to "/".
+const onHome = Astro.url.pathname === '/';
+const home = onHome ? '#' : '/';
+const book = onHome ? '#book' : '/#book';
 ---
 <header class="nav" id="nav" data-nav>
   <nav class="nav__inner" aria-label="Main">
-    <a href="#" class="nav__logo" aria-label="Synamize home">
+    <a href={home} class="nav__logo" aria-label="Synamize home">
       <Logo class="nav__logo-img" />
     </a>
 
@@ -21,7 +26,7 @@ const links = [
       ))}
     </ul>
 
-    <a href="#book" class="btn btn--gradient nav__cta">Lets Connect</a>
+    <a href={book} class="btn btn--gradient nav__cta">Lets Connect</a>
   </nav>
 </header>
 
