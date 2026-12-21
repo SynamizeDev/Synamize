@@ -65,7 +65,7 @@
    * Content top 250px · offset below nav = 115px
    */
   --hero-bg-height: 873px;
-  --hero-content-top: 250px;
+  --hero-content-top: 190px;
   --hero-offset: 115px;
   --hero-gap-title-sub: 20px;
   --hero-gap-sub-actions: 40px;

@@ -39,7 +39,7 @@ const connectLinks = [
             Discover how content, advertising, and digital systems can help your business attract more customers and grow consistently.
           </p>
         </div>
-        <a href="#book" class="btn btn--gradient footer__cta-btn">
+        <a href="#book" class="btn btn--solid footer__cta-btn">
           Let's Talk Growth
         </a>
       </div>
@@ -172,14 +172,19 @@ const connectLinks = [
   }
 
   .footer__columns {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
   }
 
   .footer__col {
     min-width: 0;
     flex: 0 0 auto;
+  }
+
+  /* Mobile: Quick Links on the left, Services and Connect stacked on the right */
+  .footer__col:first-child {
+    grid-row: span 2;
   }
 
   p.footer__col-title {
@@ -228,6 +233,7 @@ const connectLinks = [
 
   @media (min-width: 640px) {
     .footer__columns {
+      display: flex;
       flex-flow: row wrap;
       column-gap: clamp(3rem, 8vw, 7.5rem);
       row-gap: 2rem;
