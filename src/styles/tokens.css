@@ -37,7 +37,7 @@
 
   /* Font stacks */
   --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Grift', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --font-display: 'Urbanist Variable', 'Urbanist', 'Segoe UI', sans-serif;
   --font-accent: 'Urbanist Variable', 'Urbanist', var(--font-sans);
   --font-body-alt: 'Afacad Flux Variable', 'Afacad Flux', var(--font-sans);
   --font-rokkitt: 'Rokkitt', Georgia, serif;
